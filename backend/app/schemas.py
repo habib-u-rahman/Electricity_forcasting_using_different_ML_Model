@@ -7,6 +7,14 @@ class UserSignup(BaseModel):
     email: EmailStr
     password: str
 
+class SignupOTPRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+class SignupOTPVerify(BaseModel):
+    email: EmailStr
+    otp_code: str
+
 class UserLogin(BaseModel):
     email: EmailStr
     password: str

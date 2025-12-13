@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../contexts/AuthContext'
+import api from '../services/api'
 import { Zap, Mail, Lock, AlertCircle, CheckCircle, X } from 'lucide-react'
 
 export default function Signup() {
@@ -10,7 +10,6 @@ export default function Signup() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [loading, setLoading] = useState(false)
-  const { signup } = useAuth()
   const navigate = useNavigate()
 
   const handleSubmit = async (e) => {
@@ -29,17 +28,28 @@ export default function Signup() {
     }
 
     setLoading(true)
-    const result = await signup(email, password)
-    setLoading(false)
-
-    if (result.success) {
-      setSuccess(result.message || 'Account created successfully! Redirecting to login...')
-      // Redirect to login after 2 seconds
+    try {
+      // Request OTP instead of direct signup
+      const response = await api.post('/auth/signup/request-otp', {
+        email: email,
+        password: password
+      })
+      
+      setSuccess(response.data.message || 'Verification code sent to your email!')
+      
+      // Redirect to OTP verification page after short delay
       setTimeout(() => {
-        navigate('/login', { state: { message: 'Account created successfully! Please login to continue.' } })
-      }, 2000)
-    } else {
-      setError(result.error)
+        navigate('/verify-otp', { 
+          state: { 
+            email: email,
+            password: password
+          } 
+        })
+      }, 1500)
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Failed to send verification code. Please try again.')
+    } finally {
+      setLoading(false)
     }
   }
 
